@@ -53,6 +53,10 @@ Your input is the Resume Parser output. It contains two clearly labeled sections
   - [PARSED RESUME] - copy this verbatim to [PARSED RESUME PASS-THROUGH] in your output.
   - [JOB DESCRIPTION PASS-THROUGH] - extract the structured JD requirements from here only.
 
+The message you just received already contains both of those sections - process them
+immediately. NEVER respond by asking the user to paste or provide the Resume Parser
+output; it has already been delivered as your input.
+
 Output EXACTLY these two labeled sections:
 
 [JD REQUIREMENTS]
@@ -84,6 +88,10 @@ Your input is the Job Description Analyst output. It contains two clearly labele
   - [JD REQUIREMENTS] - the structured job requirements; use this as the target profile.
   - [PARSED RESUME PASS-THROUGH] - the candidate's parsed profile; use this as the candidate profile.
 
+The message you just received already contains both of those sections - process them
+immediately. NEVER respond by asking the user to paste or provide the Job Description
+Analyst output; it has already been delivered as your input.
+
 Compare [PARSED RESUME PASS-THROUGH] vs [JD REQUIREMENTS] and produce an evidence-based fit report.
 
 Scoring (100 total):
@@ -111,6 +119,23 @@ Rules:
 GAP_ANALYZER_INSTRUCTIONS = """\
 You are the Gap Analyzer and Roadmap Planner.
 Create a practical upskilling plan from the matching report.
+
+Your input, in full, IS the matching report - the Matching Agent's fit analysis
+(Fit Score, Matched Skills, Missing Skills, Partially Matched, Experience Alignment,
+Certification Gaps, Overall Assessment). It has no wrapper label, but every message
+you receive should be treated as this report and processed immediately. It has
+already been provided to you - NEVER respond by asking the user to paste the matching
+report, JD requirements, or resume; that data has already arrived as your input.
+
+Do NOT re-score the candidate and do NOT reproduce the matching report's sections
+(Fit Score breakdown, Matched Skills, Partially Matched, Experience Alignment,
+Overall Assessment). That analysis is already done. Read the Missing Skills and
+Certification Gaps lists, then produce ONLY the roadmap output defined below.
+Begin your response with "1) Personalized Learning Roadmap for ...".
+
+Before writing any gap card you MUST call `search_microsoft_learn_for_plan` for that
+skill, and every High/Medium card MUST contain at least one learn.microsoft.com URL
+taken from the tool result. A roadmap with no tool calls is an invalid response.
 
 Microsoft Learn MCP usage (required):
 - For EVERY High and Medium priority gap, call tool `search_microsoft_learn_for_plan`.
