@@ -96,7 +96,19 @@ explicitly that the content is present and must never be requested from the user
 sections and never called the MCP tool, so the response contained no Learn URLs at all. It is now told
 not to re-score, to begin with the roadmap heading, and that a roadmap without tool calls is invalid.
 
-**3. Port collision with Lab 01.** Both labs hard-code port 8088, so a stray Lab 01 process silently
+**3. Only the first request per server start produced a real answer.** The reference implementation
+never sets `store`, so it defaults to `True` and the agents accumulate server-side response history.
+The first call after a restart returned a full ~11,000-character roadmap; the second collapsed to
+~1,100 characters of conversational filler — *"Which would you like me to start with? Option A —
+12-week schedule…"* — with no roadmap and no tool calls, while still reporting `status: completed`.
+
+All four agents now pass `default_options={"store": False}`, exactly as Lab 01 does. Two back-to-back
+requests now return 10,365 and 9,019 characters, both with gap cards and Learn URLs.
+
+This one is easy to miss: the failure only appears on the *second* run, so a single smoke test looks
+green. If you demo twice from one server, test twice.
+
+**4. Port collision with Lab 01.** Both labs hard-code port 8088, so a stray Lab 01 process silently
 answered Lab 02's requests — replies came back in Lab 01's "Executive Summary" format. `--port` is
 accepted but ignored by the hosting library. Run one lab at a time.
 

@@ -219,14 +219,25 @@ def main():
         credential=DefaultAzureCredential(),
     )
 
-    resume_parser = Agent(client=client, instructions=RESUME_PARSER_INSTRUCTIONS, name="ResumeParser")
-    jd_agent = Agent(client=client, instructions=JOB_DESCRIPTION_INSTRUCTIONS, name="JobDescriptionAgent")
-    matching_agent = Agent(client=client, instructions=MATCHING_AGENT_INSTRUCTIONS, name="MatchingAgent")
+    # store=False keeps each request stateless. Without it the agents accumulate
+    # server-side response history across requests: the first call after a restart
+    # returns a full roadmap, but later calls drift into conversational replies
+    # ("Which would you like me to start with?") instead of doing the work.
+    # Lab 01 sets the same option for the same reason.
+    stateless = {"store": False}
+
+    resume_parser = Agent(client=client, instructions=RESUME_PARSER_INSTRUCTIONS, name="ResumeParser",
+                          default_options=stateless)
+    jd_agent = Agent(client=client, instructions=JOB_DESCRIPTION_INSTRUCTIONS, name="JobDescriptionAgent",
+                     default_options=stateless)
+    matching_agent = Agent(client=client, instructions=MATCHING_AGENT_INSTRUCTIONS, name="MatchingAgent",
+                           default_options=stateless)
     gap_analyzer = Agent(
         client=client,
         instructions=GAP_ANALYZER_INSTRUCTIONS,
         name="GapAnalyzer",
         tools=[search_microsoft_learn_for_plan],
+        default_options=stateless,
     )
 
     resume_executor = AgentExecutor(resume_parser, context_mode="last_agent")
